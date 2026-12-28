@@ -1,0 +1,10 @@
+*
+!proto
+!mosaicod
+!sdk
+!semantic_search
+**/target
+**/.venv
+**/__pycache__
+**/*.so
+**/.env

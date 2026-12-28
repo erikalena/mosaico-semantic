@@ -1,0 +1,41 @@
+name: mosaico-semantic
+
+services:
+  search-provider:
+    build:
+      context: ..
+      dockerfile: semantic_search/Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOOK_HOST: 0.0.0.0
+      MOSAICOD_HOST: ${MOSAICOD_HOST:-host.docker.internal}
+      EMBEDDER_ADDRESS: embedder:8001
+      VECTORDB_URL: http://vectordb:6333
+    ports:
+      - "127.0.0.1:${HOOK_PORT:-8080}:${HOOK_PORT:-8080}"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks: [semantic-net]
+    depends_on: [embedder, vectordb]
+
+  # Placeholder: it serves nothing
+  embedder:
+    image: docker.io/library/busybox:1.37
+    command: ["sleep", "infinity"]
+    init: true
+    networks: [semantic-net]
+
+  vectordb:
+    image: docker.io/qdrant/qdrant:v1.21.0
+    volumes:
+      - vectordb_data:/qdrant/storage
+    networks: [semantic-net]
+
+networks:
+  semantic-net:
+    name: semantic-net
+
+volumes:
+  vectordb_data:
